@@ -243,10 +243,11 @@ public class TiendaController : Controller
         {
             return Ok(new { id = await _pedidos.Confirmar(datos) });
         }
-        catch (InvalidOperationException e)
+        catch (PedidoRechazadoException e)
         {
             // el mensaje esta escrito para que lo lea una persona, asi que sale
-            // tal cual a la pantalla
+            // tal cual a la pantalla. Cualquier otro error sigue de largo hasta
+            // el manejador general, que no muestra su texto y avisa de la falla
             return BadRequest(new { error = e.Message });
         }
     }

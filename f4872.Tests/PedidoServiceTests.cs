@@ -2,6 +2,7 @@ using System.Globalization;
 using f4872.Data;
 using f4872.Helpers;
 using f4872.Models;
+using f4872.Services;
 using f4872.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using static f4872.Tests.DatosDePrueba;
@@ -22,7 +23,7 @@ public class PedidoServiceTests
 
     private static async Task<string> ErrorDe(Contexto contexto, PedidoNuevo datos)
     {
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => CrearPedidos(contexto).Confirmar(datos));
+        var error = await Assert.ThrowsAsync<PedidoRechazadoException>(() => CrearPedidos(contexto).Confirmar(datos));
         return error.Message;
     }
 
@@ -432,7 +433,7 @@ public class PedidoServiceTests
         var telegram = new ManejadorQueGuarda();
 
         // un pedido que se rechaza no avisa nada: no hay nada que avisar
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        await Assert.ThrowsAsync<PedidoRechazadoException>(() =>
             CrearPedidos(contexto, telegram).Confirmar(Pedido(new() { ["p3"] = 1 })));
 
         Assert.Empty(telegram.Pedidos);

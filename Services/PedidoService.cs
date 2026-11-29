@@ -46,22 +46,22 @@ public class PedidoService
         // el único lado que decide de verdad.
         if (cliente.Length < 2)
         {
-            throw new InvalidOperationException("Falta tu nombre.");
+            throw new PedidoRechazadoException("Falta tu nombre.");
         }
 
         if (direccion.Length < 5)
         {
-            throw new InvalidOperationException("Falta la dirección donde entregamos.");
+            throw new PedidoRechazadoException("Falta la dirección donde entregamos.");
         }
 
         if (telefono.Count(char.IsDigit) < 8)
         {
-            throw new InvalidOperationException("El WhatsApp tiene que tener al menos ocho dígitos.");
+            throw new PedidoRechazadoException("El WhatsApp tiene que tener al menos ocho dígitos.");
         }
 
         if (datos.Items is null || datos.Items.Count == 0)
         {
-            throw new InvalidOperationException("El pedido está vacío.");
+            throw new PedidoRechazadoException("El pedido está vacío.");
         }
 
         // Lo primero que se mira contra la base. Una pantalla abierta desde
@@ -70,7 +70,7 @@ public class PedidoService
         // va a ver hasta que la abra.
         if (!await _contexto.Tienda.AnyAsync(x => x.Abierta))
         {
-            throw new InvalidOperationException(
+            throw new PedidoRechazadoException(
                 "Esta semana no tomamos pedidos. Volvemos a tomar pedidos el martes.");
         }
 
@@ -175,7 +175,7 @@ public class PedidoService
     {
         if (cantidad < 1 || cantidad > TopePorRenglon)
         {
-            throw new InvalidOperationException($"El pedido trae una cantidad imposible: {cantidad}.");
+            throw new PedidoRechazadoException($"El pedido trae una cantidad imposible: {cantidad}.");
         }
 
         if (clave.StartsWith('e'))
@@ -185,7 +185,7 @@ public class PedidoService
                 !int.TryParse(partes[0], out var gusto) || gusto < 1 ||
                 !int.TryParse(partes[1], out var unidades) || unidades < 1)
             {
-                throw new InvalidOperationException("El pedido trae un pack que no se entiende.");
+                throw new PedidoRechazadoException("El pedido trae un pack que no se entiende.");
             }
 
             return new Renglon(gusto, cantidad, unidades, []);
@@ -194,7 +194,7 @@ public class PedidoService
         var trozos = clave.StartsWith('p') ? clave[1..].Split('|') : [];
         if (trozos.Length is 0 or > 2 || !int.TryParse(trozos[0], out var idProducto) || idProducto < 1)
         {
-            throw new InvalidOperationException("El pedido trae un renglón que no se entiende.");
+            throw new PedidoRechazadoException("El pedido trae un renglón que no se entiende.");
         }
 
         var sin = new List<string>();
@@ -209,7 +209,7 @@ public class PedidoService
 
                 if (!int.TryParse(numero, out var id) || id < 1 || numero != id.ToString())
                 {
-                    throw new InvalidOperationException("El pedido trae un ingrediente que no se entiende.");
+                    throw new PedidoRechazadoException("El pedido trae un ingrediente que no se entiende.");
                 }
 
                 // repetido es lo mismo que una vez: sacar dos veces la albahaca
@@ -232,7 +232,7 @@ public class PedidoService
     {
         if (!productos.TryGetValue(renglon.IdProducto, out var producto))
         {
-            throw new InvalidOperationException(
+            throw new PedidoRechazadoException(
                 "Hay algo en el pedido que ya no está en la carta. Volvé a la carta y armalo de nuevo.");
         }
 
@@ -241,7 +241,7 @@ public class PedidoService
         // sacar para poder seguir.
         if (!producto.Activo)
         {
-            throw new InvalidOperationException(
+            throw new PedidoRechazadoException(
                 $"Se acabó: {producto.Nombre}. Sacalo del pedido y confirmá de nuevo.");
         }
 
@@ -249,12 +249,12 @@ public class PedidoService
         {
             if (producto.Familia != Familia.Empanada)
             {
-                throw new InvalidOperationException($"{producto.Nombre} no se vende por pack.");
+                throw new PedidoRechazadoException($"{producto.Nombre} no se vende por pack.");
             }
 
             if (!packs.TryGetValue(cuantas, out var precioPack))
             {
-                throw new InvalidOperationException($"El pack de {cuantas} ya no está.");
+                throw new PedidoRechazadoException($"El pack de {cuantas} ya no está.");
             }
 
             return new ItemPedido
@@ -268,7 +268,7 @@ public class PedidoService
 
         if (producto.Precio is not decimal precio)
         {
-            throw new InvalidOperationException($"{producto.Nombre} se vende por pack, no por unidad.");
+            throw new PedidoRechazadoException($"{producto.Nombre} se vende por pack, no por unidad.");
         }
 
         var item = new ItemPedido
@@ -286,7 +286,7 @@ public class PedidoService
             // con algo que la persona dijo que no.
             if (!quitables.TryGetValue((producto.IdProducto, marca), out var nombre))
             {
-                throw new InvalidOperationException(
+                throw new PedidoRechazadoException(
                     $"Cambió la receta de {producto.Nombre} mientras armabas el pedido. Volvé a la carta y fijate.");
             }
 
