@@ -4,6 +4,7 @@ using f4872.Models;
 using f4872.Services;
 using f4872.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace f4872.Controllers;
@@ -237,6 +238,7 @@ public class TiendaController : Controller
     // sesion de alguien, y aca no hay sesion ni nada que robar. Cuando exista
     // el panel, ese si lo lleva.
     [HttpPost("checkout")]
+    [EnableRateLimiting(LimiteDelCheckout.Politica)]
     public async Task<IActionResult> Confirmar([FromBody] PedidoNuevo datos)
     {
         try

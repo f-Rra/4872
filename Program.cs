@@ -100,10 +100,24 @@ builder.Services.AddRateLimiter(opciones =>
             QueueLimit = 0
         }));
 
-    // Sin esto el 429 llega con la pantalla en blanco. Una línea alcanza: no es
-    // una pantalla del diseño, la ve una sola persona y casi nunca.
+    opciones.AddPolicy(LimiteDelCheckout.Politica, LimiteDelCheckout.Particion);
+
+    // Sin esto el 429 llega con la pantalla en blanco. En el panel una línea
+    // alcanza: no es una pantalla del diseño, la ve una sola persona y casi
+    // nunca. La dirección queda en el registro para saber a quién se frenó.
     opciones.OnRejected = async (contexto, corte) =>
     {
+        var pedido = contexto.HttpContext.Request;
+        contexto.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>().LogWarning(
+            "Límite de intentos alcanzado en {Ruta} desde {Direccion}",
+            pedido.Path, contexto.HttpContext.Connection.RemoteIpAddress);
+
+        if (pedido.Path.StartsWithSegments("/checkout"))
+        {
+            await LimiteDelCheckout.Responder(contexto.HttpContext.Response, corte);
+            return;
+        }
+
         contexto.HttpContext.Response.Headers.RetryAfter = "60";
         contexto.HttpContext.Response.ContentType = "text/plain; charset=utf-8";
         await contexto.HttpContext.Response.WriteAsync(
