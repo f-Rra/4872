@@ -115,7 +115,7 @@ El porqué de cada una está en [`docs/decisiones-tecnicas.md`](docs/decisiones-
 
 ## Tests y CI
 
-138 tests de xUnit sobre `PedidoService` (las reglas del checkout) y `RecetaService` (qué hornear, qué comprar y cuánto deja cada producto), con el resultado esperado calculado a mano. El CI los corre en cada push.
+144 tests de xUnit sobre el checkout (sus reglas y el límite de pedidos) y `RecetaService` (qué hornear, qué comprar y cuánto deja cada producto), con el resultado esperado calculado a mano. El CI los corre en cada push.
 
 ## Autor
 

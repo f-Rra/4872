@@ -22,6 +22,8 @@ No hay usuarios que gestionar: es una sola persona. Alcanza con una clave y una 
 ## Operación
 
 - **Aviso de pedidos por Telegram.** Si Telegram no está configurado, el pedido se guarda igual.
+- **Tope de pedidos.** El checkout no pide cuenta, así que admite 10 pedidos cada 10 minutos por IP; al pasarse, la pantalla lo explica.
+- **Al cliente solo le llegan los errores de las reglas**, con una excepción propia. Cualquier otro muestra la pantalla de error y dispara el aviso de falla.
 - **Aviso de fallas** al mismo chat cuando algo revienta en producción: dice dónde y a qué hora, y **nunca** el texto de la excepción ni datos de un cliente. Como mucho uno cada diez minutos.
 - La conexión a Telegram sale **forzada por IPv4**: en redes con IPv6 sin ruta, el cliente de .NET se quedaba esperando más de 30 segundos. Medido: con IPv4, 600 ms.
 - Las fechas se guardan en UTC y se muestran en hora de Argentina, con una sola función que hace la conversión.
@@ -33,10 +35,11 @@ Un `Dockerfile` en dos etapas, Railway con deploy automático en cada push a `ma
 
 ## Tests
 
-138 tests de xUnit sobre lo que decide plata y trabajo, que son los dos servicios con reglas de negocio:
+144 tests de xUnit, casi todos sobre lo que decide plata y trabajo, que son los dos servicios con reglas de negocio:
 
 - **`PedidoService.Confirmar`**: las reglas que apagan el botón de la tienda se repiten en el servidor, porque la pantalla se puede saltear. Datos del cliente, tienda cerrada, producto agotado, packs de empanadas, ingredientes que se pueden sacar y el aviso por Telegram, que si falla no pierde el pedido.
 - **`RecetaService`**: lo que hay que hornear, lo que falta comprar y cuánto deja cada producto. Los resultados de los tests están calculados a mano sobre una cocina chica de números redondos ([`Cocina.cs`](../f4872.Tests/Cocina.cs)), no copiados de lo que devolvió el código.
+- **El borde del checkout**: que un error interno no llegue al cliente y que el límite de pedidos frene a una dirección sin frenar a las demás.
 
 Para saber que los tests sirven y no solo que pasan, se rompió el servicio a propósito de unas cuarenta maneras —redondear para abajo, contar los pedidos cancelados, tomar el mes en UTC— y cada rotura tiene que hacer fallar alguno.
 
