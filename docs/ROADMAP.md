@@ -83,7 +83,7 @@ El «sin» del ítem, en una tabla chica colgada de él. Copiado igual que el pr
 
 **13 ·** `feat(datos): sembrar datos de prueba` — [x]
 
-Sin datos no se prueba ninguna pantalla. Entra la carta de la maqueta **marcada como de prueba y solo en Development**, para que nunca se confunda con la real (ver `CLAUDE.md`).
+Sin datos no se prueba ninguna pantalla. Entra la carta de la maqueta **marcada como de prueba y solo en Development**, para que nunca se confunda con la real.
 
 ---
 
