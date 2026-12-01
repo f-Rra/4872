@@ -2121,15 +2121,11 @@ public class PanelController : Controller
             return View();
         }
 
-        var identidad = new ClaimsIdentity(
-            [new Claim(ClaimTypes.Name, "vendedor")],
-            CookieAuthenticationDefaults.AuthenticationScheme);
-
         // persistente: es su computadora y su teléfono, y tener que escribir la
         // clave cada vez que abre el panel un sábado a la mañana no protege nada
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
-            new ClaimsPrincipal(identidad),
+            SesionDelPanel.Abrir(_clave),
             new AuthenticationProperties { IsPersistent = true });
 
         return Redirect(Seguro(volverA) ?? Url.Action(nameof(Index))!);

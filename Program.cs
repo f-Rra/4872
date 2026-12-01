@@ -72,6 +72,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         opciones.ReturnUrlParameter = "volverA";
         opciones.ExpireTimeSpan = TimeSpan.FromDays(30);
         opciones.SlidingExpiration = true;
+        // cambiar la clave cierra las sesiones abiertas (ver SesionDelPanel)
+        opciones.Events.OnValidatePrincipal = SesionDelPanel.Revisar;
     });
 
 // Con el código público se sabe dónde está la entrada del panel, y lo único que
