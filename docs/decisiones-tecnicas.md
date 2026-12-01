@@ -36,16 +36,17 @@ Un `Dockerfile` en dos etapas, Railway con deploy automático en cada push a `ma
 
 ## Tests
 
-155 tests de xUnit, casi todos sobre lo que decide plata y trabajo, que son los dos servicios con reglas de negocio:
+164 tests de xUnit, casi todos sobre lo que decide plata y trabajo, que son los dos servicios con reglas de negocio:
 
 - **`PedidoService.Confirmar`**: las reglas que apagan el botón de la tienda se repiten en el servidor, porque la pantalla se puede saltear. Datos del cliente, tienda cerrada, producto agotado, packs de empanadas, ingredientes que se pueden sacar y el aviso por Telegram, que si falla no pierde el pedido.
 - **`RecetaService`**: lo que hay que hornear, lo que falta comprar y cuánto deja cada producto. Los resultados de los tests están calculados a mano sobre una cocina chica de números redondos ([`Cocina.cs`](../f4872.Tests/Cocina.cs)), no copiados de lo que devolvió el código.
 - **El borde del checkout**: que un error interno no llegue al cliente y que el límite de pedidos frene a una dirección sin frenar a las demás.
 - **El ingreso al panel**: que solo pase la clave exacta y que cambiarla cierre las sesiones abiertas.
+- **PostgreSQL de verdad.** La base en memoria de EF Core no aplica restricciones, claves foráneas ni migraciones, así que cinco tests corren contra un PostgreSQL real, con una base nueva por test: las migraciones aplican desde cero y no falta ninguna, un pedido se guarda completo y la base rechaza lo que tiene que rechazar. Se activan con la variable `F4872_TEST_POSTGRES`; sin ella se saltean.
 
 Para saber que los tests sirven y no solo que pasan, se rompió el servicio a propósito de unas cuarenta maneras —redondear para abajo, contar los pedidos cancelados, tomar el mes en UTC— y cada rotura tiene que hacer fallar alguno.
 
-El [CI](../.github/workflows/ci.yml) compila y corre todo en cada push y en cada pull request.
+El [CI](../.github/workflows/ci.yml) compila y corre todo en cada push y en cada pull request, con un PostgreSQL 17 levantado para los tests que lo necesitan.
 
 ## Estructura del proyecto
 
