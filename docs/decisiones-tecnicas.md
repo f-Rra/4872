@@ -14,10 +14,11 @@ Las pantallas se maquetaron y se midieron antes de escribir la primera vista. La
 
 No hay usuarios que gestionar: es una sola persona. Alcanza con una clave y una cookie de un mes, con las protecciones que sí importan:
 
-- La clave se compara en **tiempo fijo**, para que medir cuánto tarda no revele cuántas letras acertó.
+- La clave se compara en **tiempo fijo** y por su huella SHA-256, para que medir cuánto tarda no revele cuántas letras acertó ni cuántas tiene.
 - Cada intento fallido espera un segundo, y hay un **límite de 5 intentos por minuto por IP** con el limitador que trae ASP.NET Core.
 - Los formularios del panel llevan token antiforgery; el del checkout, no, a propósito: ahí no hay sesión que robar.
 - Las llaves que firman la cookie se guardan **en la base**, no en el disco del contenedor, así la sesión sobrevive a cada despliegue.
+- **Cambiar la clave cierra las sesiones abiertas.** La cookie lleva una huella de la clave y cada pedido la compara con la actual.
 
 ## Operación
 
@@ -35,11 +36,12 @@ Un `Dockerfile` en dos etapas, Railway con deploy automático en cada push a `ma
 
 ## Tests
 
-144 tests de xUnit, casi todos sobre lo que decide plata y trabajo, que son los dos servicios con reglas de negocio:
+155 tests de xUnit, casi todos sobre lo que decide plata y trabajo, que son los dos servicios con reglas de negocio:
 
 - **`PedidoService.Confirmar`**: las reglas que apagan el botón de la tienda se repiten en el servidor, porque la pantalla se puede saltear. Datos del cliente, tienda cerrada, producto agotado, packs de empanadas, ingredientes que se pueden sacar y el aviso por Telegram, que si falla no pierde el pedido.
 - **`RecetaService`**: lo que hay que hornear, lo que falta comprar y cuánto deja cada producto. Los resultados de los tests están calculados a mano sobre una cocina chica de números redondos ([`Cocina.cs`](../f4872.Tests/Cocina.cs)), no copiados de lo que devolvió el código.
 - **El borde del checkout**: que un error interno no llegue al cliente y que el límite de pedidos frene a una dirección sin frenar a las demás.
+- **El ingreso al panel**: que solo pase la clave exacta y que cambiarla cierre las sesiones abiertas.
 
 Para saber que los tests sirven y no solo que pasan, se rompió el servicio a propósito de unas cuarenta maneras —redondear para abajo, contar los pedidos cancelados, tomar el mes en UTC— y cada rotura tiene que hacer fallar alguno.
 

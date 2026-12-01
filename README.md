@@ -106,7 +106,7 @@ flowchart LR
 ## Decisiones técnicas
 
 - **El diseño va antes que el código.** Las pantallas se maquetaron y se midieron primero; las maquetas de [`diseño/`](diseño/) son la especificación.
-- **Sin ASP.NET Identity.** Una clave comparada en tiempo fijo, límite de 5 intentos por minuto por IP, antiforgery en el panel y las llaves de la cookie guardadas en la base.
+- **Sin ASP.NET Identity.** Una clave comparada en tiempo fijo, límite de 5 intentos por minuto por IP, antiforgery en el panel y sesiones que se cierran al cambiar la clave.
 - **Recetas enteras con su rinde.** El sistema divide, no la persona: 1 kg de harina da 6 bollos.
 - **Avisos por Telegram** de pedidos y de fallas, sin datos del cliente. Si Telegram falla, el pedido se guarda igual.
 - **Despliegue continuo.** `Dockerfile` en dos etapas, Railway con deploy en cada push a `main` y las migraciones al arrancar.
@@ -115,7 +115,7 @@ El porqué de cada una está en [`docs/decisiones-tecnicas.md`](docs/decisiones-
 
 ## Tests y CI
 
-144 tests de xUnit sobre el checkout (sus reglas y el límite de pedidos) y `RecetaService` (qué hornear, qué comprar y cuánto deja cada producto), con el resultado esperado calculado a mano. El CI los corre en cada push.
+155 tests de xUnit sobre el checkout (sus reglas y el límite de pedidos), el ingreso al panel y `RecetaService` (qué hornear, qué comprar y cuánto deja cada producto), con el resultado esperado calculado a mano. El CI los corre en cada push.
 
 ## Autor
 
