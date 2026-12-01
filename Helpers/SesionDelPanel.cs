@@ -16,6 +16,15 @@ public static class SesionDelPanel
 {
     private const string Huella = "4872.huella";
 
+    // Se comparan las huellas y no las claves. La comparación es de tiempo fijo:
+    // una común corta en la primera letra distinta, y esa diferencia, medida
+    // muchas veces, deja adivinar la clave. La de tiempo fijo igual contesta
+    // enseguida si los largos difieren, y las huellas miden siempre lo mismo.
+    public static bool Coincide(string tecleada, string clave) =>
+        CryptographicOperations.FixedTimeEquals(
+            SHA256.HashData(Encoding.UTF8.GetBytes(tecleada)),
+            SHA256.HashData(Encoding.UTF8.GetBytes(clave)));
+
     public static ClaimsPrincipal Abrir(string clave) =>
         new(new ClaimsIdentity(
             [new Claim(ClaimTypes.Name, "vendedor"), new Claim(Huella, HuellaDe(clave))],

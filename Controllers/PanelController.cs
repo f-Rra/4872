@@ -1,6 +1,3 @@
-using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -2112,7 +2109,7 @@ public class PanelController : Controller
             return View();
         }
 
-        if (!Coincide(clave ?? ""))
+        if (!SesionDelPanel.Coincide(clave ?? "", _clave))
         {
             await Task.Delay(Castigo);
             // no dice si la clave era corta, larga o parecida: solo que no es
@@ -2140,14 +2137,6 @@ public class PanelController : Controller
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return RedirectToAction(nameof(Entrar));
     }
-
-    // La comparación es de tiempo fijo: una común corta apenas encuentra la
-    // primera letra distinta, y esa diferencia de microsegundos, medida muchas
-    // veces, deja adivinar la clave letra por letra.
-    private bool Coincide(string tecleada) =>
-        CryptographicOperations.FixedTimeEquals(
-            Encoding.UTF8.GetBytes(tecleada),
-            Encoding.UTF8.GetBytes(_clave!));
 
     // La dirección a la que volver viene de la cookie, que la arma el middleware,
     // pero llega por la query y cualquiera la puede escribir. Si no es de este

@@ -33,6 +33,16 @@ public class SesionDelPanelTests
         return contexto;
     }
 
+    [Theory]
+    [InlineData("clave-de-prueba", true)]
+    [InlineData("clave-de-pruebo", false)]  // mismo largo, otra letra
+    [InlineData("clave", false)]            // más corta
+    [InlineData("clave-de-prueba ", false)] // un espacio de más
+    [InlineData("Clave-de-prueba", false)]  // otra mayúscula
+    [InlineData("", false)]
+    public void Ingreso_SoloPasaLaClaveExacta(string tecleada, bool pasa) =>
+        Assert.Equal(pasa, SesionDelPanel.Coincide(tecleada, "clave-de-prueba"));
+
     [Fact]
     public async Task Sesion_ConLaMismaClave_SigueAbierta()
     {
