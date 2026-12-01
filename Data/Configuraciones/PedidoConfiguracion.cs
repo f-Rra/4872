@@ -11,15 +11,15 @@ public class PedidoConfiguracion : IEntityTypeConfiguration<Pedido>
         pedido.HasKey(x => x.IdPedido);
 
         pedido.Property(x => x.Cliente)
-            .HasMaxLength(60)
+            .HasMaxLength(Pedido.MaximoCliente)
             .IsRequired();
 
         pedido.Property(x => x.Telefono)
-            .HasMaxLength(30)
+            .HasMaxLength(Pedido.MaximoTelefono)
             .IsRequired();
 
         pedido.Property(x => x.Direccion)
-            .HasMaxLength(120)
+            .HasMaxLength(Pedido.MaximoDireccion)
             .IsRequired();
 
         // el reloj lo pone Postgres y no la app: asi un pedido insertado a mano

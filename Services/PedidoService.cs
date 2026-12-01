@@ -59,6 +59,27 @@ public class PedidoService
             throw new PedidoRechazadoException("El WhatsApp tiene que tener al menos ocho dígitos.");
         }
 
+        // Los largos de las columnas. El formulario ya los pone, pero un pedido
+        // escrito a mano no pasa por el formulario, y sin esto llegaría hasta la
+        // base y volvería como un error que no dice nada.
+        if (cliente.Length > Pedido.MaximoCliente)
+        {
+            throw new PedidoRechazadoException(
+                $"El nombre es demasiado largo: como mucho {Pedido.MaximoCliente} caracteres.");
+        }
+
+        if (direccion.Length > Pedido.MaximoDireccion)
+        {
+            throw new PedidoRechazadoException(
+                $"La dirección es demasiado larga: como mucho {Pedido.MaximoDireccion} caracteres.");
+        }
+
+        if (telefono.Length > Pedido.MaximoTelefono)
+        {
+            throw new PedidoRechazadoException(
+                $"El WhatsApp es demasiado largo: como mucho {Pedido.MaximoTelefono} caracteres.");
+        }
+
         if (datos.Items is null || datos.Items.Count == 0)
         {
             throw new PedidoRechazadoException("El pedido está vacío.");

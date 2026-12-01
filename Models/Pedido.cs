@@ -2,6 +2,12 @@ namespace f4872.Models;
 
 public class Pedido
 {
+    // Lo que entra en cada columna. Los usan la base y el servicio, para que el
+    // límite que rechaza el pedido sea el mismo que el de la tabla.
+    public const int MaximoCliente = 60;
+    public const int MaximoTelefono = 30;
+    public const int MaximoDireccion = 120;
+
     public int IdPedido { get; set; }
 
     public string Cliente { get; set; } = null!;

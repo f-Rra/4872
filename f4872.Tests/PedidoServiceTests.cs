@@ -178,6 +178,41 @@ public class PedidoServiceTests
         Assert.Equal("Falta tu nombre.", await ErrorDe(contexto, new PedidoNuevo()));
     }
 
+    // Los largos de la base: 60, 120 y 30. El formulario ya los pone, pero un pedido escrito a mano no.
+    [Theory]
+    [InlineData("nombre", 61, "El nombre es demasiado largo: como mucho 60 caracteres.")]
+    [InlineData("direccion", 121, "La dirección es demasiado larga: como mucho 120 caracteres.")]
+    [InlineData("telefono", 31, "El WhatsApp es demasiado largo: como mucho 30 caracteres.")]
+    public async Task Confirmar_ConUnDatoMasLargoQueLaBase_RechazaConUnMensaje(string campo, int largo, string mensaje)
+    {
+        using var contexto = ConCarta();
+        var datos = Pedido(new() { ["p1"] = 1 });
+        var texto = campo == "telefono" ? "11" + new string('5', largo - 2) : new string('a', largo);
+        switch (campo)
+        {
+            case "nombre": datos.Cliente = texto; break;
+            case "direccion": datos.Direccion = texto; break;
+            default: datos.Telefono = texto; break;
+        }
+
+        Assert.Equal(mensaje, await ErrorDe(contexto, datos));
+        Assert.Empty(await contexto.Pedidos.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Confirmar_ConLosDatosJustoEnElLargoMaximo_Entra()
+    {
+        using var contexto = ConCarta();
+        var datos = Pedido(new() { ["p1"] = 1 });
+        datos.Cliente = new string('a', 60);
+        datos.Direccion = new string('b', 120);
+        datos.Telefono = "11" + new string('5', 28);
+
+        await CrearPedidos(contexto).Confirmar(datos);
+
+        Assert.Single(await contexto.Pedidos.ToListAsync());
+    }
+
     [Fact]
     public async Task Confirmar_UnPedidoVacio_Rechaza()
     {

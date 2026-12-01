@@ -56,6 +56,27 @@ public class PostgresRealTests
     }
 
     [FactConPostgres]
+    public async Task Confirmar_ConUnNombreMasLargoQueLaColumna_RechazaYNoLlegaAFallarLaBase()
+    {
+        await using var basePostgres = await PostgresReal.Crear();
+        await using (var carga = basePostgres.Contexto())
+        {
+            CargarLaCarta(carga);
+        }
+
+        await using var contexto = basePostgres.Contexto();
+        var datos = new PedidoNuevo
+        {
+            Cliente = new string('a', 61),
+            Telefono = "11 5555-0101",
+            Direccion = "Av. Siempreviva 742, Palermo",
+            Items = new() { ["p1"] = 1 }
+        };
+
+        await Assert.ThrowsAsync<f4872.Services.PedidoRechazadoException>(() => CrearPedidos(contexto).Confirmar(datos));
+    }
+
+    [FactConPostgres]
     public async Task LaBase_NoGuardaUnItemDeUnProductoQueNoExiste()
     {
         await using var basePostgres = await PostgresReal.Crear();
