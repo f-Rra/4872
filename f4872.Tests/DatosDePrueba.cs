@@ -47,7 +47,13 @@ public static class DatosDePrueba
     public static Contexto ConCarta()
     {
         var contexto = CrearContexto();
+        CargarLaCarta(contexto);
+        return contexto;
+    }
 
+    // La carta de los tests, sobre el contexto que sea: el de memoria o uno de PostgreSQL.
+    public static void CargarLaCarta(Contexto contexto)
+    {
         contexto.Productos.AddRange(
             new Producto { IdProducto = Margarita, Familia = Familia.Pizza, Nombre = "Margarita", Precio = 9800m, Posicion = 1 },
             new Producto { IdProducto = Fugazzeta, Familia = Familia.Pizza, Nombre = "Fugazzeta", Precio = 11200m, Posicion = 2 },
@@ -79,7 +85,6 @@ public static class DatosDePrueba
             new ProductoSalsa { IdProducto = Fugazzeta, IdReceta = Oregano, Quitable = true });
 
         contexto.SaveChanges();
-        return contexto;
     }
 
     // ---------- Telegram ----------

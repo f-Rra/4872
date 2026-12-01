@@ -23,6 +23,21 @@ jobs:
     name: Compilar y correr los tests
     runs-on: ubuntu-latest
 
+    # Un PostgreSQL para los tests que necesitan una base de verdad (PostgresRealTests): cada test
+    # crea la suya y la borra. La clave es de este contenedor descartable, no de nada real.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - name: Bajar el código
         uses: actions/checkout@v4
@@ -40,3 +55,5 @@ jobs:
 
       - name: Correr los tests
         run: dotnet test f4872.sln --no-build --configuration Release --verbosity normal
+        env:
+          F4872_TEST_POSTGRES: Host=localhost;Port=5432;Username=postgres;Password=postgres
